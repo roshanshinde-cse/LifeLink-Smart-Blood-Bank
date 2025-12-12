@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Bank Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-heartbeat"></i> Blood Bank Management System</h1>
+            <p>Saving Lives Through Better Management</p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="/" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="/donors"><i class="fas fa-users"></i> Donors</a></li>
+                <li><a href="/inventory"><i class="fas fa-boxes"></i> Inventory</a></li>
+                <li><a href="/transactions"><i class="fas fa-exchange-alt"></i> Transactions</a></li>
+                <li><a href="/patients"><i class="fas fa-user-injured"></i> Patients</a></li>
+                <li><a href="/compatibility"><i class="fas fa-heartbeat"></i> Compatibility</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <div class="dashboard">
+                <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h3><i class="fas fa-users"></i> Total Donors</h3>
+                    <div class="number">{{ donors }}</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <h3><i class="fas fa-tint"></i> Blood Groups</h3>
+                    <div class="number">{{ inventory|length }}</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <h3><i class="fas fa-exchange-alt"></i> Total Transactions</h3>
+                    <div class="number">{{ transactions|length }}</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                    <h3><i class="fas fa-user-injured"></i> Patients Waiting</h3>
+                    <div class="number">{{ patients_count }}</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3 style="padding: 20px; margin: 0; color: #2c3e50; border-bottom: 2px solid #eee;">
+                    <i class="fas fa-boxes"></i> Current Blood Inventory
+                </h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Blood Group</th>
+                            <th>Quantity (Units)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in inventory %}
+                        <tr>
+                            <td><span class="blood-group">{{ item[0] }}</span></td>
+                            <td style="font-size: 1.2rem; font-weight: bold;">{{ item[1] }}</td>
+                            <td>
+                                {% if item[1]|int > 10 %}
+                                    <span style="color: #27ae60; font-weight: bold;"><i class="fas fa-check-circle"></i> Good Stock</span>
+                                {% elif item[1]|int > 5 %}
+                                    <span style="color: #f39c12; font-weight: bold;"><i class="fas fa-exclamation-triangle"></i> Low Stock</span>
+                                {% else %}
+                                    <span style="color: #e74c3c; font-weight: bold;"><i class="fas fa-times-circle"></i> Critical</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <br>
+
+            <div class="recent-activity">
+                <h3><i class="fas fa-clock"></i> Recent Transactions</h3>
+                {% if transactions %}
+                    {% for t in transactions %}
+                    <div class="activity-item">
+                        <strong>{{ t[0] }}</strong> - {{ t[2] }} ({{ t[3] }} units) by Donor ID: {{ t[1] }}
+                        <div class="activity-time"><i class="far fa-clock"></i> {{ t[4] }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No recent transactions</p>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>
